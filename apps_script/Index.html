@@ -224,7 +224,7 @@ const kunciGrup = a => kunciKat(a) + "\u0001" + kunciKel(a);
 function itemAnalisa(a, tampilKel) {
   return `
       <div class="item" data-id="${a.id}">
-        <div class="grow"><div class="title">${esc(a.kode)} · ${esc(a.nama_pekerjaan)}</div>
+        <div class="grow"><div class="title">${esc(a.nama_pekerjaan)}</div>
           <div class="small muted">${tampilKel ? esc(a.kelompok || "-") + " · " : ""}${a.jumlah_komponen} komponen · overhead ${angka(a.overhead_persen)}%${a.aktif ? "" : " · nonaktif"}</div></div>
         <div class="num"><b>${rp(a.harga_satuan)}</b><div class="small muted">per ${esc(a.satuan)}</div></div>
       </div>`;
@@ -303,8 +303,8 @@ function gambarDetail() {
   const baris = KAT.map(kat => {
     const r = d.k.filter(x => x.kategori === kat);
     if (!r.length) return "";
-    return `<tr class="grp"><td class="hide-sm"></td><td colspan="4">${KAT_LABEL[kat]}</td><td class="hide-sm"></td><td class="num" data-kat="${kat}">${rp(t[kat])}</td><td></td></tr>` + r.map(x => `
-      <tr class="kart"><td class="small hide-sm">${esc(x.kode)}</td><td class="c-ur">${esc(x.nama)}</td><td class="c-sat">${esc(x.satuan)}</td>
+    return `<tr class="grp"><td class="hide"></td><td colspan="4">${KAT_LABEL[kat]}</td><td class="hide-sm"></td><td class="num" data-kat="${kat}">${rp(t[kat])}</td><td></td></tr>` + r.map(x => `
+      <tr class="kart"><td class="hide"></td><td class="c-ur">${esc(x.nama)}</td><td class="c-sat">${esc(x.satuan)}</td>
         <td class="c-in" style="width:84px"><input class="num koef" data-hd="${x.harga_dasar_id}" value="${esc(x.koefInput)}" inputmode="decimal"></td>
         <td class="num c-harga">${rp(x.harga)}</td><td class="small muted hide-sm">=</td>
         <td class="num jml c-jml" data-hd="${x.harga_dasar_id}">${rp(x.jumlahLive)}</td>
@@ -331,17 +331,17 @@ function gambarDetail() {
     <div class="card">
       <h3 style="margin:0 0 8px">Komponen per 1 ${esc(a.satuan || "satuan")}</h3>
       <div class="scroll"><table class="tbl stack">
-        <thead><tr><th class="hide-sm">Kode</th><th>Uraian</th><th>Sat</th><th class="num">Koef.</th><th class="num">Harga dasar</th><th class="hide-sm"></th><th class="num">Jumlah</th><th></th></tr></thead>
-        <tbody>${baris || `<tr><td colspan="8" class="muted">Belum ada komponen. Tambahkan di bawah.</td></tr>`}</tbody>
+        <thead><tr><th class="hide"></th><th>Uraian</th><th>Sat</th><th class="num">Koef.</th><th class="num">Harga dasar</th><th class="hide-sm"></th><th class="num">Jumlah</th><th></th></tr></thead>
+        <tbody>${baris || `<tr><td colspan="7" class="muted">Belum ada komponen. Tambahkan di bawah.</td></tr>`}</tbody>
         <tfoot>
-          <tr><td class="hide-sm"></td><td colspan="4">D. Jumlah (A + B + C)</td><td class="hide-sm"></td><td class="num" id="tDasar">${rp(t.dasar)}</td><td></td></tr>
-          <tr><td class="hide-sm"></td><td colspan="4">E. Overhead + profit</td><td class="hide-sm"></td><td class="num" id="tOh">${rp(t.oh)}</td><td></td></tr>
-          <tr><td class="hide-sm"></td><td colspan="4">F. Harga satuan pekerjaan (D + E)</td><td class="hide-sm"></td><td class="num total" id="tHs">${rp(t.hs)}</td><td></td></tr>
+          <tr><td class="hide"></td><td colspan="4">D. Jumlah (A + B + C)</td><td class="hide-sm"></td><td class="num" id="tDasar">${rp(t.dasar)}</td><td></td></tr>
+          <tr><td class="hide"></td><td colspan="4">E. Overhead + profit</td><td class="hide-sm"></td><td class="num" id="tOh">${rp(t.oh)}</td><td></td></tr>
+          <tr><td class="hide"></td><td colspan="4">F. Harga satuan pekerjaan (D + E)</td><td class="hide-sm"></td><td class="num total" id="tHs">${rp(t.hs)}</td><td></td></tr>
         </tfoot></table></div>
       <div class="row" style="margin-top:12px">
         <div style="flex:3"><label>Tambah komponen</label>
           <select id="addHd"><option value="">Pilih upah / bahan / alat…</option>
-          ${KAT.map(kat => `<optgroup label="${KAT_LABEL[kat]}">${opsi.filter(h => h.kategori === kat).map(h => `<option value="${h.id}">${esc(h.kode)} · ${esc(h.nama)} (${esc(h.satuan)}, ${rp(h.harga)})</option>`).join("")}</optgroup>`).join("")}
+          ${KAT.map(kat => `<optgroup label="${KAT_LABEL[kat]}">${opsi.filter(h => h.kategori === kat).map(h => `<option value="${h.id}">${esc(h.nama)} (${esc(h.satuan)}, ${rp(h.harga)})</option>`).join("")}</optgroup>`).join("")}
           </select></div>
         <div><label>Koefisien</label><input id="addKoef" inputmode="decimal" placeholder="0,1"></div>
         <div style="flex:0 0 auto"><button id="btnAddK">Tambah</button></div>
@@ -389,7 +389,7 @@ async function simpanDetail() {
   if (!a.kode || !a.nama_pekerjaan || !a.satuan) return tampilMsg("Kode, nama pekerjaan, dan satuan wajib diisi.");
   const oh = Number(String(a.overhead_persen).replace(",", "."));
   if (!(oh >= 0 && oh <= 15)) return tampilMsg("Overhead + profit harus 0 sampai 15%.");
-  for (const x of d.k) { x.koefisien = parseKoef(x.koefInput); if (!(x.koefisien > 0)) return tampilMsg(`Koefisien ${x.kode} harus angka lebih dari 0.`); }
+  for (const x of d.k) { x.koefisien = parseKoef(x.koefInput); if (!(x.koefisien > 0)) return tampilMsg(`Koefisien ${x.nama} harus angka lebih dari 0.`); }
   const isi = { id: d.baru ? null : a.id, kode: a.kode, nama_pekerjaan: a.nama_pekerjaan, satuan: a.satuan, kelompok: a.kelompok || null,
     overhead_persen: oh, sumber: a.sumber || null, keterangan: a.keterangan || null, aktif: a.aktif,
     komponen: d.k.map(x => ({ harga_dasar_id: x.harga_dasar_id, koefisien: x.koefisien })) };
@@ -425,7 +425,7 @@ function gambarHarga() {
       <button class="pri" id="btnBaru">＋ Harga dasar</button></div>
     <div class="card list">${rows.length ? rows.map(h => `
       <div class="item" data-id="${h.id}">
-        <div class="grow"><div class="title">${esc(h.kode)} · ${esc(h.nama)}</div>
+        <div class="grow"><div class="title">${esc(h.nama)}</div>
           <div class="small muted"><span class="tag ${h.kategori}">${h.kategori}</span> ${esc(h.sumber || "")}${h.tgl_harga ? " · " + esc(h.tgl_harga) : ""}${h.aktif ? "" : " · nonaktif"}</div></div>
         <div class="num"><b>${rp(h.harga)}</b><div class="small muted">per ${esc(h.satuan)}</div></div>
       </div>`).join("") : `<p class="muted">Belum ada harga dasar${c || fk ? " yang cocok" : ""}.</p>`}</div>
@@ -486,7 +486,7 @@ function gambarHitung() {
   let total = 0;
   const isiBaris = rows.map((r, i) => {
     const a = peta[r.id], vol = parseKoef(r.vol), j = isFinite(vol) ? vol * Number(a.harga_satuan) : 0; total += j;
-    return `<tr class="kart"><td class="hide-sm">${i + 1}</td><td class="c-ur"><b>${esc(a.kode)}</b> ${esc(a.nama_pekerjaan)}</td>
+    return `<tr class="kart"><td class="hide-sm">${i + 1}</td><td class="c-ur">${esc(a.nama_pekerjaan)}</td>
       <td class="c-in" style="width:84px"><input class="num vol" data-i="${i}" value="${esc(r.vol)}" inputmode="decimal"></td><td class="c-sat">${esc(a.satuan)}</td>
       <td class="num c-harga">${rp(a.harga_satuan)}</td><td class="num jml c-jml" data-i="${i}">${rp(j)}</td>
       <td class="c-del"><button class="sm del hapusR" data-i="${i}">✕</button></td></tr>`;
@@ -495,7 +495,7 @@ function gambarHitung() {
   app.innerHTML = `
     <div class="card"><p class="small muted" style="margin-top:0">Pilih pekerjaan dan isi volume. Harga satuan diambil langsung dari analisa (harga dasar terbaru). Daftar ini disimpan di browser ini saja.</p>
       <div class="row"><div style="flex:3"><label>Pekerjaan</label><select id="pilA"><option value="">Pilih analisa…</option>
-        ${aktif.map(a => `<option value="${a.id}">${esc(a.kode)} · ${esc(a.nama_pekerjaan)} (${rp(a.harga_satuan)}/${esc(a.satuan)})</option>`).join("")}</select></div>
+        ${aktif.map(a => `<option value="${a.id}">${esc(a.nama_pekerjaan)} (${rp(a.harga_satuan)}/${esc(a.satuan)})</option>`).join("")}</select></div>
         <div><label>Volume</label><input id="pilVol" inputmode="decimal" placeholder="120"></div>
         <div style="flex:0 0 auto"><button class="pri" id="btnTambahR">Tambah</button></div></div></div>
     <div class="card scroll"><table class="tbl stack">
