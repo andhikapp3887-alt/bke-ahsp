@@ -52,6 +52,13 @@ Repo: https://github.com/andhikapp3887-alt/bke-ahsp (publik; tidak berisi key ap
 Alamat aplikasi: https://andhikapp3887-alt.github.io/bke-ahsp/ (GitHub Pages dari branch `main`, folder `/`).
 Bila URL web app berubah, ganti `appUrl` di `index.html`.
 
+### D. Impor dari sheet Database_AHSP_2026
+Sumber: `DATABASE/DB_AHSP/Database_AHSP_2026` (`126k6nDJDHIJQdPoBF27KZNeSNrp2ku5qo1lfxehQn0E`), tab HS → harga dasar, HSP → analisa, KOEFISIEN → komponen.
+Di editor Apps Script jalankan `cekImporAhsp` (hanya laporan), lalu `imporAhspDariSheet` (menulis lewat fungsi `ahsp_impor`, 1 transaksi, aman diulang).
+- Kode yang diubah Sheets menjadi tanggal dipulihkan (`1.6.2002` → `1.6.2`, `37804` → `2.7.3`).
+- Overhead hasil impor 0%, sama dengan sheet. Harga kosong di HS → 0 dan nonaktif. Kategori HS selain tenaga/material/peralatan dimasukkan sebagai bahan.
+- Grup KOEFISIEN yang tidak punya baris di HSP dilewati (dilaporkan di log).
+
 ## Cara pakai
 
 - **Harga Dasar**: upah, bahan, alat beserta harganya. Mengubah harga langsung mengubah harga satuan semua analisa yang memakainya.
