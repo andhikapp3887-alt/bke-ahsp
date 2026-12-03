@@ -43,6 +43,12 @@ label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
 .list .item:last-child{border-bottom:0}
 .list .item:hover{background:rgba(127,127,127,.06)}
 .grow{flex:1;min-width:0}
+.kat{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;letter-spacing:.03em;color:var(--muted);margin:18px 4px 6px}
+.kat:first-of-type{margin-top:4px}
+.panah{color:var(--muted);font-size:22px;line-height:1}
+.grup-head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.grup-head button{flex:0 0 auto}
+.grup-judul{flex:1;min-width:0;overflow-wrap:anywhere}
 .list .title{font-weight:600;overflow-wrap:anywhere}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor}
 .tag.upah{color:var(--upah)} .tag.bahan{color:var(--bahan)} .tag.alat{color:var(--alat)}
@@ -74,6 +80,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   header h1{font-size:16px}
   .tbl th,.tbl td{padding:7px 4px}
   .bar>button{flex:1}
+  .bar-cari>button{flex:0 0 auto}
+  .bar-cari>input{min-width:0}
   .bar .grow{display:none}
   dialog{padding:14px}
   #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -115,7 +123,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 const KAT = ["upah", "bahan", "alat"];
 const KAT_LABEL = { upah: "A. Upah", bahan: "B. Bahan", alat: "C. Alat" };
 const app = document.getElementById("app");
-let state = { tab: "analisa", analisa: [], harga: [], detail: null, cari: "", filterKat: "" };
+let state = { tab: "analisa", analisa: [], harga: [], detail: null, cari: "", filterKat: "", kelompok: null };
 
 /* ---------- utilitas ---------- */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -191,10 +199,10 @@ document.getElementById("btnLogout").onclick = async () => {
   try { await gs("logout", tk); } catch (e) { /* abaikan */ }
   layarLogin();
 };
-document.querySelectorAll("#nav button").forEach(b => b.onclick = () => bukaTab(b.dataset.tab));
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => { if (b.dataset.tab === "analisa" && state.tab === "analisa") { state.kelompok = null; state.cari = ""; } bukaTab(b.dataset.tab); });
 
 async function bukaTab(tab) {
-  if (state.tab !== tab) { state.cari = ""; state.filterKat = ""; }
+  if (state.tab !== tab) { state.cari = ""; state.filterKat = ""; state.kelompok = null; }
   state.tab = tab; state.detail = null; store("ahsp_tab", tab);
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   app.innerHTML = `<p class="muted">Memuat…</p>`;
@@ -209,22 +217,61 @@ const muatHarga = async () => state.harga = (await call("listHarga"))
   .sort((a, b) => KAT.indexOf(a.kategori) - KAT.indexOf(b.kategori));
 
 /* ---------- TAB ANALISA ---------- */
-function gambarAnalisa() {
-  const c = state.cari.toLowerCase();
-  const rows = state.analisa.filter(a => !c || (a.kode + " " + a.nama_pekerjaan + " " + (a.kelompok || "")).toLowerCase().includes(c));
-  app.innerHTML = `<div class="bar">
-      <input id="cari" placeholder="Cari kode / pekerjaan / kelompok" value="${esc(state.cari)}">
-      <button class="pri" id="btnBaru">＋ Analisa</button></div>
-    <div class="card list">${rows.length ? rows.map(a => `
+const kunciKat = a => String(a.keterangan || "Lainnya").trim().toUpperCase() || "LAINNYA";
+const kunciKel = a => String(a.kelompok || "(Tanpa kelompok)").trim().toUpperCase() || "(TANPA KELOMPOK)";
+const kunciGrup = a => kunciKat(a) + "\u0001" + kunciKel(a);
+
+function itemAnalisa(a, tampilKel) {
+  return `
       <div class="item" data-id="${a.id}">
         <div class="grow"><div class="title">${esc(a.kode)} · ${esc(a.nama_pekerjaan)}</div>
-          <div class="small muted">${esc(a.kelompok || "-")} · ${a.jumlah_komponen} komponen · overhead ${angka(a.overhead_persen)}%${a.aktif ? "" : " · nonaktif"}</div></div>
+          <div class="small muted">${tampilKel ? esc(a.kelompok || "-") + " · " : ""}${a.jumlah_komponen} komponen · overhead ${angka(a.overhead_persen)}%${a.aktif ? "" : " · nonaktif"}</div></div>
         <div class="num"><b>${rp(a.harga_satuan)}</b><div class="small muted">per ${esc(a.satuan)}</div></div>
-      </div>`).join("") : `<p class="muted">Belum ada analisa${c ? " yang cocok" : ""}.</p>`}</div>`;
+      </div>`;
+}
+
+function gambarAnalisa() {
+  const c = state.cari.toLowerCase().trim();
+  const g = state.kelompok;
+  const cocok = a => (a.kode + " " + a.nama_pekerjaan + " " + (a.kelompok || "") + " " + (a.keterangan || "")).toLowerCase().includes(c);
+  let isi;
+  if (g || c) {
+    // daftar pekerjaan: isi satu kelompok, atau hasil cari di semua kelompok
+    const rows = state.analisa.filter(a => (!g || kunciGrup(a) === g) && (!c || cocok(a)));
+    const [kat, kel] = g ? g.split("\u0001") : ["", ""];
+    isi = (g ? `<div class="grup-head"><button id="btnGrup" class="sm" title="Kembali ke daftar kelompok">‹ Kelompok</button>
+        <div class="grup-judul"><div class="small muted">${esc(kat)}</div><b>${esc(kel)}</b></div></div>` : "")
+      + `<div class="small muted" style="margin:0 4px 6px">${rows.length} pekerjaan${c ? " cocok" : ""}${g && c ? " di kelompok ini" : ""}</div>`
+      + `<div class="card list">${rows.length ? rows.map(a => itemAnalisa(a, !g)).join("") : `<p class="muted">Tidak ada pekerjaan${c ? " yang cocok" : ""}.</p>`}</div>`;
+  } else {
+    // tampilan awal: kategori > kelompok
+    const peta = {};
+    state.analisa.forEach(a => {
+      const k = kunciKat(a), gk = kunciGrup(a);
+      (peta[k] = peta[k] || {});
+      (peta[k][gk] = peta[k][gk] || []).push(a);
+    });
+    const kats = Object.keys(peta).sort();
+    isi = kats.length ? kats.map(k => {
+      const grup = Object.keys(peta[k]).sort();
+      const total = grup.reduce((s, x) => s + peta[k][x].length, 0);
+      return `<div class="kat"><span>${esc(k)}</span><span>${total}</span></div><div class="card list">` + grup.map(gk => {
+        const r = peta[k][gk], non = r.filter(a => !a.aktif).length;
+        return `<div class="item grup" data-grup="${esc(gk)}"><div class="grow"><div class="title">${esc(gk.split("\u0001")[1])}</div>
+          <div class="small muted">${r.length} pekerjaan${non ? " · " + non + " nonaktif" : ""}</div></div><div class="panah">›</div></div>`;
+      }).join("") + `</div>`;
+    }).join("") : `<p class="muted">Belum ada analisa.</p>`;
+  }
+  app.innerHTML = `<div class="bar bar-cari">
+      <input id="cari" placeholder="${g ? "Cari di kelompok ini" : "Cari kode / pekerjaan di semua kelompok"}" value="${esc(state.cari)}">
+      <button class="pri" id="btnBaru">＋ Analisa</button></div>` + isi;
   const cari = document.getElementById("cari");
   cari.oninput = () => { state.cari = cari.value; const p = cari.selectionStart; gambarAnalisa(); const n = document.getElementById("cari"); n.focus(); n.setSelectionRange(p, p); };
   document.getElementById("btnBaru").onclick = () => bukaDetail(null);
-  app.querySelectorAll(".item").forEach(el => el.onclick = () => bukaDetail(el.dataset.id));
+  const bg = document.getElementById("btnGrup");
+  if (bg) bg.onclick = () => { state.kelompok = null; state.cari = ""; gambarAnalisa(); window.scrollTo(0, 0); };
+  app.querySelectorAll(".item.grup").forEach(el => el.onclick = () => { state.kelompok = el.dataset.grup; state.cari = ""; gambarAnalisa(); window.scrollTo(0, 0); });
+  app.querySelectorAll(".item:not(.grup)").forEach(el => el.onclick = () => bukaDetail(el.dataset.id));
 }
 
 async function bukaDetail(id) {
@@ -232,7 +279,8 @@ async function bukaDetail(id) {
   try {
     if (!state.harga.length) await muatHarga();
     if (!id) {
-      state.detail = { baru: true, a: { kode: "", nama_pekerjaan: "", satuan: "", kelompok: "", overhead_persen: 10, sumber: "", keterangan: "", aktif: true }, k: [], hapus: [] };
+      const contoh = state.kelompok ? state.analisa.find(a => kunciGrup(a) === state.kelompok) : null;
+      state.detail = { baru: true, a: { kode: "", nama_pekerjaan: "", satuan: "", kelompok: contoh ? contoh.kelompok || "" : "", overhead_persen: 10, sumber: "", keterangan: contoh ? contoh.keterangan || "" : "", aktif: true }, k: [], hapus: [] };
     } else {
       const { a, k } = await call("getAnalisa", { id });
       state.detail = { baru: false, a, k: k.map(x => ({ ...x, koefInput: angka(x.koefisien, 5) })), hapus: [] };
@@ -263,7 +311,7 @@ function gambarDetail() {
         <td class="c-del"><button class="sm del hapusK" data-hd="${x.harga_dasar_id}" title="Hapus komponen">✕</button></td></tr>`).join("");
   }).join("");
   app.innerHTML = `
-    <div class="bar"><button id="btnKembali">‹ Daftar analisa</button><span class="grow"></span>
+    <div class="bar"><button id="btnKembali">‹ Kembali</button><span class="grow"></span>
       ${d.baru ? "" : `<button id="btnSalin">Salin analisa</button><button class="del" id="btnHapus">Hapus</button>`}</div>
     <div id="msg"></div>
     <div class="card">
@@ -277,7 +325,7 @@ function gambarDetail() {
         <div><label>Overhead + profit (%)</label><input id="fOh" value="${esc(a.overhead_persen)}" inputmode="decimal"></div>
         <div><label>Sumber</label><input id="fSumber" value="${esc(a.sumber || "")}" placeholder="Permen PUPR / internal"></div>
       </div>
-      <label>Keterangan</label><input id="fKet" value="${esc(a.keterangan || "")}">
+      <label>Kategori</label><input id="fKet" value="${esc(a.keterangan || "")}" placeholder="PEKERJAAN STRUKTUR, PEKERJAAN ARSITEKTUR, …">
       <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="fAktif" style="width:auto" ${a.aktif ? "checked" : ""}> Aktif (muncul di kalkulator)</label>
     </div>
     <div class="card">
