@@ -1,7 +1,7 @@
 /**
  * Panggilan ke Supabase REST (PostgREST).
  * Script Properties yang wajib diisi (Project Settings > Script Properties):
- *   SUPABASE_URL         https://mnetplaotslfmnadwozm.supabase.co
+ *   SUPABASE_URL         https://qqigkjqcoqqogaksavvd.supabase.co
  *   SUPABASE_SECRET_KEY  secret key (sb_secret_...) atau service_role key lama (eyJ...)
  * Key ini hanya ada di server Apps Script, tidak pernah dikirim ke browser.
  */
