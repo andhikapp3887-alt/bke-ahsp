@@ -119,7 +119,8 @@ select a.id, a.kode, a.nama_pekerjaan, a.satuan, a.kelompok, a.overhead_persen,
        coalesce(sum(k.koefisien * h.harga) filter (where h.kategori = 'alat'),  0) as jumlah_alat,
        coalesce(sum(k.koefisien * h.harga), 0)                                      as jumlah_dasar,
        round(coalesce(sum(k.koefisien * h.harga), 0) * a.overhead_persen / 100, 2)       as overhead,
-       round(coalesce(sum(k.koefisien * h.harga), 0) * (1 + a.overhead_persen / 100), 2) as harga_satuan
+       round(coalesce(sum(k.koefisien * h.harga), 0) * (1 + a.overhead_persen / 100), 2) as harga_satuan,
+       a.keterangan
 from public.ahsp_analisa a
 left join public.ahsp_komponen k on k.analisa_id = a.id
 left join public.ahsp_harga_dasar h on h.id = k.harga_dasar_id
