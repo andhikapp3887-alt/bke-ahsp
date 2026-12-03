@@ -7,19 +7,20 @@
  */
 function sb_(method, path, body) {
   const props = PropertiesService.getScriptProperties();
-  const url = props.getProperty('SUPABASE_URL');
-  const key = props.getProperty('SUPABASE_SECRET_KEY');
+  const url = String(props.getProperty('SUPABASE_URL') || '').replace(/\s+/g, '');
+  const key = String(props.getProperty('SUPABASE_SECRET_KEY') || '').replace(/\s+/g, '').replace(/^["']|["']$/g, '');
   if (!url || !key) throw new Error('Server belum disiapkan: isi Script Properties SUPABASE_URL dan SUPABASE_SECRET_KEY.');
+  if (/^sb_publishable_/.test(key)) throw new Error('SUPABASE_SECRET_KEY berisi publishable key. Pakai secret key (sb_secret_...).');
+
+  const headers = { apikey: key, Prefer: 'return=representation' };
+  // Key lama (JWT eyJ...) juga dikirim di Authorization; key baru sb_secret_ cukup di header apikey.
+  if (/^eyJ/.test(key)) headers.Authorization = 'Bearer ' + key;
 
   const opt = {
     method: method.toLowerCase(),
     muteHttpExceptions: true,
     contentType: 'application/json',
-    headers: {
-      apikey: key,
-      Authorization: 'Bearer ' + key,
-      Prefer: 'return=representation'
-    }
+    headers: headers
   };
   if (body !== undefined) opt.payload = JSON.stringify(body);
 

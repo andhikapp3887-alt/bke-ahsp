@@ -118,6 +118,9 @@ function api(token, aksi, data) {
 
 /** Jalankan dari editor untuk mengecek koneksi ke Supabase (tidak mengubah data). */
 function cekKoneksi() {
+  const p = PropertiesService.getScriptProperties();
+  const key = String(p.getProperty('SUPABASE_SECRET_KEY') || '').trim();
+  console.log('URL: ' + p.getProperty('SUPABASE_URL') + ' | key: ' + key.slice(0, 11) + '… (' + key.length + ' karakter)');
   const r = sb_('GET', 'ahsp_hitung?select=kode&limit=1');
   console.log('Koneksi OK. Contoh data: ' + JSON.stringify(r));
 }
