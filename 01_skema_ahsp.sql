@@ -1,6 +1,6 @@
 -- =====================================================================
 -- KALKULATOR AHSP BKE — skema Supabase
--- Project: BKE-WebApp (mnetplaotslfmnadwozm)
+-- Project: BKE-WebApp (qqigkjqcoqqogaksavvd)
 -- Jalankan di Supabase Dashboard > SQL Editor. Aman dijalankan ulang.
 -- Semua objek diberi awalan ahsp_ supaya tidak bentrok dengan tabel PO.
 --

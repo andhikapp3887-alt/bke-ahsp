@@ -7,7 +7,7 @@ HP / laptop ──> GitHub Pages (bingkai) ──> Apps Script web app (tampilan
 ```
 
 - **Apps Script** menampilkan halaman dan menjadi backend. Hanya Apps Script yang memegang key Supabase.
-- **Supabase** project BKE-WebApp (`mnetplaotslfmnadwozm`) menyimpan data. Tabel tertutup untuk akses publik.
+- **Supabase** project BKE-WebApp (`qqigkjqcoqqogaksavvd`) menyimpan data. Tabel tertutup untuk akses publik.
 - **GitHub Pages** hanya membingkai web app supaya alamatnya pendek, dan repo menyimpan salinan kode.
 
 ## Isi folder
@@ -25,8 +25,8 @@ https://script.google.com/macros/s/AKfycbymefKArXwgZlVj-zmMLuke2AfjlnOoKkhN1UlJo
 ## Pemasangan
 
 ### A. Supabase
-1. Buka https://supabase.com/dashboard/project/mnetplaotslfmnadwozm (klik **Restore** bila project dijeda).
-2. **SQL Editor** › tempel isi `01_skema_ahsp.sql` › Run. (Opsional: `02_contoh_data.sql`.)
+1. Project: https://supabase.com/dashboard/project/qqigkjqcoqqogaksavvd (organisasi BKE, dibuat 03-12-2026; klik **Restore** bila dijeda karena lama tidak dipakai).
+2. Skema `01_skema_ahsp.sql` **sudah dijalankan** di project ini (migration `ahsp_skema`). Jalankan ulang hanya bila skema berubah. (Opsional: `02_contoh_data.sql`.)
 3. Tambah pengguna (ulangi per orang, email huruf kecil):
    ```sql
    insert into public.ahsp_pengguna (email, nama, password_hash)
@@ -39,7 +39,7 @@ https://script.google.com/macros/s/AKfycbymefKArXwgZlVj-zmMLuke2AfjlnOoKkhN1UlJo
 ### B. Apps Script
 1. Buka https://script.google.com/d/1thJ14RiSnXsFQIjgyVZbBMAnOs4JlBgbeAxOnZRNee_uPH2T1fJ6BxV_/edit
 2. **Project Settings › Script Properties**, tambahkan:
-   - `SUPABASE_URL` = `https://mnetplaotslfmnadwozm.supabase.co`
+   - `SUPABASE_URL` = `https://qqigkjqcoqqogaksavvd.supabase.co`
    - `SUPABASE_SECRET_KEY` = key dari langkah A.4
 3. Di editor, pilih fungsi `cekKoneksi` › **Run** › setujui izin (akun office@bke.co.id). Langkah ini juga memberi izin web app; sebelum ini URL web app menjawab 403.
 4. Buka URL web app di atas, masuk dengan akun dari langkah A.3.
