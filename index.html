@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3864">
+<title>Kalkulator AHSP BKE</title>
+<style>
+  :root { --bg: #f4f5f7; --text: #1c2430; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #111418; --text: #e6e9ee; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px system-ui, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  p { padding: 24px 16px; }
+</style>
+</head>
+<body>
+<script>
+  // Ganti dengan URL web app Apps Script (…/exec) setelah deploy.
+  const appUrl = "https://script.google.com/macros/s/AKfycbymefKArXwgZlVj-zmMLuke2AfjlnOoKkhN1UlJogJUYBTXiivjYFQLRY-JDW2Pt-AF/exec";
+  if (appUrl.startsWith("https://script.google.com/")) {
+    const f = document.createElement("iframe");
+    f.src = appUrl;
+    f.title = "Kalkulator AHSP BKE";
+    f.allow = "clipboard-write";
+    document.body.appendChild(f);
+  } else {
+    document.body.innerHTML = "<p>Aplikasi belum disiapkan: isi URL web app di index.html.</p>";
+  }
+</script>
+</body>
+</html>
