@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kalkulator AHSP BKE</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#fff; --text:#1c2430; --muted:#667085; --line:#e3e6ea;
+  --brand:#1f3864; --brand-fg:#fff; --accent:#2f6fde; --danger:#c0392b; --ok:#1e8e3e;
+  --upah:#7a4fd6; --bahan:#c77700; --alat:#11806a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111418; --card:#1b2027; --text:#e6e9ee; --muted:#98a2b3; --line:#2c333d;
+    --brand:#2a4a80; --brand-fg:#fff; --accent:#6ea0ff; --danger:#ff6b5e; --ok:#4cc27a;
+    --upah:#b69bff; --bahan:#f0a63a; --alat:#4fd1b0;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--brand);color:var(--brand-fg);padding:12px 16px;display:flex;align-items:center;gap:12px}
+header h1{font-size:17px;margin:0;flex:1}
+header button{background:transparent;color:var(--brand-fg);border:1px solid rgba(255,255,255,.4)}
+nav{display:flex;gap:4px;padding:8px 16px 0;background:var(--brand);overflow-x:auto}
+nav button{background:transparent;color:rgba(255,255,255,.75);border:0;border-radius:8px 8px 0 0;padding:9px 14px;white-space:nowrap}
+nav button.on{background:var(--bg);color:var(--text);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border-radius:8px;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+button.del{color:var(--danger);border-color:var(--danger);background:transparent}
+button.sm{padding:4px 9px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:140px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar input,.bar select{flex:1;min-width:160px;width:auto}
+.muted{color:var(--muted)} .small{font-size:13px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.list .item{display:flex;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.list .item:last-child{border-bottom:0}
+.list .item:hover{background:rgba(127,127,127,.06)}
+.grow{flex:1;min-width:0}
+.list .title{font-weight:600;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid currentColor}
+.tag.upah{color:var(--upah)} .tag.bahan{color:var(--bahan)} .tag.alat{color:var(--alat)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl th{font-size:12px;color:var(--muted);text-align:left;font-weight:600}
+.tbl td input{padding:5px 7px}
+.tbl tr.grp td{font-weight:600;background:rgba(127,127,127,.07)}
+.tbl tfoot td{font-weight:600}
+.scroll{overflow-x:auto}
+.total{font-size:20px;font-weight:700}
+.msg{padding:10px 12px;border-radius:8px;margin-bottom:12px;border:1px solid var(--line)}
+.msg.err{border-color:var(--danger);color:var(--danger)}
+.msg.ok{border-color:var(--ok);color:var(--ok)}
+.center{max-width:420px;margin:40px auto}
+.hide{display:none!important}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);width:min(520px,calc(100vw - 32px));padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px)}
+#toast.show{opacity:1}
+@media (max-width:600px){
+  main{padding:12px 12px calc(84px + env(safe-area-inset-bottom))}
+  .hide-sm{display:none}
+  input,select,textarea{font-size:16px}
+  button{min-height:40px} button.sm{min-height:34px;padding:6px 11px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;justify-content:space-around;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
+  nav button{flex:1;border-radius:10px;padding:10px 6px}
+  nav button.on{background:rgba(255,255,255,.18);color:#fff}
+  header h1{font-size:16px}
+  .tbl th,.tbl td{padding:7px 4px}
+  .bar>button{flex:1}
+  .bar .grow{display:none}
+  dialog{padding:14px}
+  #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+  /* tabel jadi kartu di HP */
+  .scroll:has(.stack){overflow-x:visible}
+  .tbl.stack, .tbl.stack tbody, .tbl.stack tfoot{display:block}
+  .tbl.stack thead{display:none}
+  .tbl.stack tr{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+  .tbl.stack td{border:0;padding:0}
+  .tbl.stack td:empty{display:none}
+  .tbl.stack tr:not(.kart) td:not(.num):not(:empty){flex:1}
+  .tbl.stack tr.kart{display:grid;grid-template-columns:84px auto 1fr auto;grid-template-areas:"ur ur ur del" "in sat harga jml";gap:6px 8px;padding:10px 0}
+  .tbl.stack .c-ur{grid-area:ur;font-weight:500}
+  .tbl.stack .c-del{grid-area:del;justify-self:end}
+  .tbl.stack .c-in{grid-area:in;width:auto!important}
+  .tbl.stack .c-sat{grid-area:sat;color:var(--muted);font-size:13px}
+  .tbl.stack .c-harga{grid-area:harga;color:var(--muted);font-size:13px;text-align:left}
+  .tbl.stack .c-harga::before{content:"× "}
+  .tbl.stack .c-jml{grid-area:jml;font-weight:600}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kalkulator AHSP · BKE</h1>
+  <span id="userEmail" class="small hide-sm"></span>
+  <button id="btnLogout" class="sm hide">Keluar</button>
+</header>
+<nav id="nav" class="hide">
+  <button data-tab="analisa" class="on">Analisa</button>
+  <button data-tab="harga">Harga Dasar</button>
+  <button data-tab="hitung">Kalkulator</button>
+</nav>
+<main id="app"></main>
+<div id="toast"></div>
+
+<script>
+/* Backend: Apps Script (Code.gs) -> Supabase. Browser tidak memegang key apa pun. */
+const KAT = ["upah", "bahan", "alat"];
+const KAT_LABEL = { upah: "A. Upah", bahan: "B. Bahan", alat: "C. Alat" };
+const app = document.getElementById("app");
+let state = { tab: "analisa", analisa: [], harga: [], detail: null, cari: "", filterKat: "" };
+
+/* ---------- utilitas ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rp = n => "Rp " + Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: 0 });
+const angka = (n, d = 2) => Number(n || 0).toLocaleString("id-ID", { maximumFractionDigits: d });
+// "1.500.000" atau "1500000,50" -> 1500000.5
+const parseRupiah = s => { const v = Number(String(s).replace(/[\s.]/g, "").replace(",", ".")); return isFinite(v) ? v : NaN; };
+// "0,1" / "0.1" -> 0.1 ; "1.234,5" -> 1234.5
+const parseKoef = s => {
+  let t = String(s).trim().replace(/\s/g, "");
+  if (t.includes(",")) t = t.replace(/\./g, "").replace(",", ".");
+  const v = t === "" ? NaN : Number(t); return isFinite(v) ? v : NaN;
+};
+function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("show"), 2600); }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } }
+function pesanError(e) {
+  const m = e?.message || String(e);
+  if (/foreign key|violates foreign key/i.test(m)) return "Data ini masih dipakai di analisa lain, jadi tidak bisa dihapus.";
+  if (/duplicate key|unique/i.test(m)) return "Kode sudah dipakai. Gunakan kode lain.";
+  if (/overhead_persen/i.test(m)) return "Overhead harus 0 sampai 15%.";
+  if (/koefisien/i.test(m)) return "Koefisien harus lebih dari 0.";
+  return m;
+}
+
+/* ---------- panggilan ke Apps Script ---------- */
+function gs(fn, ...args) {
+  return new Promise((ok, gagal) => google.script.run.withSuccessHandler(ok).withFailureHandler(gagal)[fn](...args));
+}
+async function call(aksi, data) {
+  try { return await gs("api", store("ahsp_token"), aksi, data || {}); }
+  catch (e) {
+    if (/SESI_HABIS/.test(e?.message || "")) { store("ahsp_token", null); layarLogin("Sesi berakhir. Silakan masuk lagi."); throw new Error("Sesi berakhir."); }
+    throw e;
+  }
+}
+
+/* ---------- mulai ---------- */
+async function mulai() {
+  if (!store("ahsp_token")) return layarLogin();
+  try { masuk(await call("saya")); } catch (e) { if (store("ahsp_token")) layarLogin(pesanError(e)); }
+}
+
+function layarLogin(err) {
+  document.getElementById("nav").classList.add("hide");
+  document.getElementById("btnLogout").classList.add("hide");
+  document.getElementById("userEmail").textContent = "";
+  app.innerHTML = `<form class="card center" id="fLogin">
+    <h2 style="margin-top:0">Masuk</h2>
+    ${err ? `<div class="msg err">${esc(err)}</div>` : ""}
+    <label>Email</label><input id="inEmail" type="email" autocomplete="username" required>
+    <label>Password</label><input id="inPass" type="password" autocomplete="current-password" required>
+    <p><button class="pri" type="submit" id="btnMasuk">Masuk</button></p>
+    <p class="muted small">Akun dibuat oleh owner (lihat README).</p></form>`;
+  document.getElementById("fLogin").onsubmit = async ev => {
+    ev.preventDefault();
+    const b = document.getElementById("btnMasuk"); b.disabled = true; b.textContent = "Memeriksa…";
+    try {
+      const r = await gs("login", inEmail.value.trim(), inPass.value);
+      store("ahsp_token", r.token); masuk(r);
+    } catch (e) { layarLogin(pesanError(e)); }
+  };
+}
+
+async function masuk(user) {
+  document.getElementById("userEmail").textContent = user.nama || user.email;
+  document.getElementById("btnLogout").classList.remove("hide");
+  document.getElementById("nav").classList.remove("hide");
+  const t = store("ahsp_tab"); if (t) state.tab = t;
+  await bukaTab(state.tab);
+}
+document.getElementById("btnLogout").onclick = async () => {
+  const tk = store("ahsp_token"); store("ahsp_token", null);
+  try { await gs("logout", tk); } catch (e) { /* abaikan */ }
+  layarLogin();
+};
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => bukaTab(b.dataset.tab));
+
+async function bukaTab(tab) {
+  if (state.tab !== tab) { state.cari = ""; state.filterKat = ""; }
+  state.tab = tab; state.detail = null; store("ahsp_tab", tab);
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  app.innerHTML = `<p class="muted">Memuat…</p>`;
+  try {
+    if (tab === "analisa") { await muatAnalisa(); gambarAnalisa(); }
+    if (tab === "harga") { await muatHarga(); gambarHarga(); }
+    if (tab === "hitung") { await muatAnalisa(); gambarHitung(); }
+  } catch (e) { if (store("ahsp_token")) app.innerHTML = `<div class="msg err">${esc(pesanError(e))}</div>`; }
+}
+const muatAnalisa = async () => state.analisa = await call("listAnalisa");
+const muatHarga = async () => state.harga = (await call("listHarga"))
+  .sort((a, b) => KAT.indexOf(a.kategori) - KAT.indexOf(b.kategori));
+
+/* ---------- TAB ANALISA ---------- */
+function gambarAnalisa() {
+  const c = state.cari.toLowerCase();
+  const rows = state.analisa.filter(a => !c || (a.kode + " " + a.nama_pekerjaan + " " + (a.kelompok || "")).toLowerCase().includes(c));
+  app.innerHTML = `<div class="bar">
+      <input id="cari" placeholder="Cari kode / pekerjaan / kelompok" value="${esc(state.cari)}">
+      <button class="pri" id="btnBaru">＋ Analisa</button></div>
+    <div class="card list">${rows.length ? rows.map(a => `
+      <div class="item" data-id="${a.id}">
+        <div class="grow"><div class="title">${esc(a.kode)} · ${esc(a.nama_pekerjaan)}</div>
+          <div class="small muted">${esc(a.kelompok || "-")} · ${a.jumlah_komponen} komponen · overhead ${angka(a.overhead_persen)}%${a.aktif ? "" : " · nonaktif"}</div></div>
+        <div class="num"><b>${rp(a.harga_satuan)}</b><div class="small muted">per ${esc(a.satuan)}</div></div>
+      </div>`).join("") : `<p class="muted">Belum ada analisa${c ? " yang cocok" : ""}.</p>`}</div>`;
+  const cari = document.getElementById("cari");
+  cari.oninput = () => { state.cari = cari.value; const p = cari.selectionStart; gambarAnalisa(); const n = document.getElementById("cari"); n.focus(); n.setSelectionRange(p, p); };
+  document.getElementById("btnBaru").onclick = () => bukaDetail(null);
+  app.querySelectorAll(".item").forEach(el => el.onclick = () => bukaDetail(el.dataset.id));
+}
+
+async function bukaDetail(id) {
+  app.innerHTML = `<p class="muted">Memuat…</p>`;
+  try {
+    if (!state.harga.length) await muatHarga();
+    if (!id) {
+      state.detail = { baru: true, a: { kode: "", nama_pekerjaan: "", satuan: "", kelompok: "", overhead_persen: 10, sumber: "", keterangan: "", aktif: true }, k: [], hapus: [] };
+    } else {
+      const { a, k } = await call("getAnalisa", { id });
+      state.detail = { baru: false, a, k: k.map(x => ({ ...x, koefInput: angka(x.koefisien, 5) })), hapus: [] };
+    }
+    gambarDetail();
+  } catch (e) { app.innerHTML = `<div class="msg err">${esc(pesanError(e))}</div>`; }
+}
+
+function hitungDetail() {
+  const d = state.detail, tot = { upah: 0, bahan: 0, alat: 0 };
+  d.k.forEach(x => { const v = parseKoef(x.koefInput); x.jumlahLive = isFinite(v) ? v * Number(x.harga) : 0; tot[x.kategori] += x.jumlahLive; });
+  const dasar = tot.upah + tot.bahan + tot.alat;
+  const oh = dasar * (Number(String(d.a.overhead_persen).replace(",", ".")) || 0) / 100;
+  return { ...tot, dasar, oh, hs: dasar + oh };
+}
+
+function gambarDetail() {
+  const d = state.detail, a = d.a, t = hitungDetail();
+  const opsi = state.harga.filter(h => h.aktif && !d.k.some(x => x.harga_dasar_id === h.id));
+  const baris = KAT.map(kat => {
+    const r = d.k.filter(x => x.kategori === kat);
+    if (!r.length) return "";
+    return `<tr class="grp"><td class="hide-sm"></td><td colspan="4">${KAT_LABEL[kat]}</td><td class="hide-sm"></td><td class="num" data-kat="${kat}">${rp(t[kat])}</td><td></td></tr>` + r.map(x => `
+      <tr class="kart"><td class="small hide-sm">${esc(x.kode)}</td><td class="c-ur">${esc(x.nama)}</td><td class="c-sat">${esc(x.satuan)}</td>
+        <td class="c-in" style="width:84px"><input class="num koef" data-hd="${x.harga_dasar_id}" value="${esc(x.koefInput)}" inputmode="decimal"></td>
+        <td class="num c-harga">${rp(x.harga)}</td><td class="small muted hide-sm">=</td>
+        <td class="num jml c-jml" data-hd="${x.harga_dasar_id}">${rp(x.jumlahLive)}</td>
+        <td class="c-del"><button class="sm del hapusK" data-hd="${x.harga_dasar_id}" title="Hapus komponen">✕</button></td></tr>`).join("");
+  }).join("");
+  app.innerHTML = `
+    <div class="bar"><button id="btnKembali">‹ Daftar analisa</button><span class="grow"></span>
+      ${d.baru ? "" : `<button id="btnSalin">Salin analisa</button><button class="del" id="btnHapus">Hapus</button>`}</div>
+    <div id="msg"></div>
+    <div class="card">
+      <div class="row">
+        <div style="flex:0 0 140px"><label>Kode</label><input id="fKode" value="${esc(a.kode)}"></div>
+        <div style="flex:3"><label>Nama pekerjaan</label><input id="fNama" value="${esc(a.nama_pekerjaan)}"></div>
+      </div>
+      <div class="row">
+        <div><label>Satuan</label><input id="fSatuan" value="${esc(a.satuan)}" placeholder="m2, m3, Ls"></div>
+        <div><label>Kelompok</label><input id="fKelompok" value="${esc(a.kelompok || "")}" placeholder="Atap, Beton, …"></div>
+        <div><label>Overhead + profit (%)</label><input id="fOh" value="${esc(a.overhead_persen)}" inputmode="decimal"></div>
+        <div><label>Sumber</label><input id="fSumber" value="${esc(a.sumber || "")}" placeholder="Permen PUPR / internal"></div>
+      </div>
+      <label>Keterangan</label><input id="fKet" value="${esc(a.keterangan || "")}">
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="fAktif" style="width:auto" ${a.aktif ? "checked" : ""}> Aktif (muncul di kalkulator)</label>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px">Komponen per 1 ${esc(a.satuan || "satuan")}</h3>
+      <div class="scroll"><table class="tbl stack">
+        <thead><tr><th class="hide-sm">Kode</th><th>Uraian</th><th>Sat</th><th class="num">Koef.</th><th class="num">Harga dasar</th><th class="hide-sm"></th><th class="num">Jumlah</th><th></th></tr></thead>
+        <tbody>${baris || `<tr><td colspan="8" class="muted">Belum ada komponen. Tambahkan di bawah.</td></tr>`}</tbody>
+        <tfoot>
+          <tr><td class="hide-sm"></td><td colspan="4">D. Jumlah (A + B + C)</td><td class="hide-sm"></td><td class="num" id="tDasar">${rp(t.dasar)}</td><td></td></tr>
+          <tr><td class="hide-sm"></td><td colspan="4">E. Overhead + profit</td><td class="hide-sm"></td><td class="num" id="tOh">${rp(t.oh)}</td><td></td></tr>
+          <tr><td class="hide-sm"></td><td colspan="4">F. Harga satuan pekerjaan (D + E)</td><td class="hide-sm"></td><td class="num total" id="tHs">${rp(t.hs)}</td><td></td></tr>
+        </tfoot></table></div>
+      <div class="row" style="margin-top:12px">
+        <div style="flex:3"><label>Tambah komponen</label>
+          <select id="addHd"><option value="">Pilih upah / bahan / alat…</option>
+          ${KAT.map(kat => `<optgroup label="${KAT_LABEL[kat]}">${opsi.filter(h => h.kategori === kat).map(h => `<option value="${h.id}">${esc(h.kode)} · ${esc(h.nama)} (${esc(h.satuan)}, ${rp(h.harga)})</option>`).join("")}</optgroup>`).join("")}
+          </select></div>
+        <div><label>Koefisien</label><input id="addKoef" inputmode="decimal" placeholder="0,1"></div>
+        <div style="flex:0 0 auto"><button id="btnAddK">Tambah</button></div>
+      </div>
+    </div>
+    <div class="bar"><span class="grow"></span><button id="btnBatal">Batal</button><button class="pri" id="btnSimpan">Simpan</button></div>`;
+
+  const ambilForm = () => {
+    a.kode = fKode.value.trim(); a.nama_pekerjaan = fNama.value.trim(); a.satuan = fSatuan.value.trim();
+    a.kelompok = fKelompok.value.trim(); a.overhead_persen = fOh.value.trim(); a.sumber = fSumber.value.trim();
+    a.keterangan = fKet.value.trim(); a.aktif = fAktif.checked;
+  };
+  const segarkanTotal = () => {
+    ambilForm(); const t2 = hitungDetail();
+    d.k.forEach(x => { const el = app.querySelector(`.jml[data-hd="${x.harga_dasar_id}"]`); if (el) el.textContent = rp(x.jumlahLive); });
+    KAT.forEach(k => { const el = app.querySelector(`[data-kat="${k}"]`); if (el) el.textContent = rp(t2[k]); });
+    tDasar.textContent = rp(t2.dasar); tOh.textContent = rp(t2.oh); tHs.textContent = rp(t2.hs);
+  };
+  fOh.oninput = segarkanTotal;
+  app.querySelectorAll(".koef").forEach(inp => inp.oninput = () => { d.k.find(x => x.harga_dasar_id === inp.dataset.hd).koefInput = inp.value; segarkanTotal(); });
+  app.querySelectorAll(".hapusK").forEach(b => b.onclick = () => {
+    ambilForm(); const i = d.k.findIndex(x => x.harga_dasar_id === b.dataset.hd);
+    if (d.k[i].id) d.hapus.push(d.k[i].id); d.k.splice(i, 1); gambarDetail();
+  });
+  btnAddK.onclick = () => {
+    ambilForm();
+    const h = state.harga.find(x => x.id === addHd.value), v = parseKoef(addKoef.value);
+    if (!h) return toast("Pilih komponen dulu.");
+    if (!(v > 0)) return toast("Koefisien harus angka lebih dari 0.");
+    d.k.push({ harga_dasar_id: h.id, kode: h.kode, nama: h.nama, kategori: h.kategori, satuan: h.satuan, harga: h.harga, koefisien: v, koefInput: addKoef.value.trim(), urut: d.k.length + 1 });
+    gambarDetail();
+  };
+  btnKembali.onclick = btnBatal.onclick = () => bukaTab("analisa");
+  btnSimpan.onclick = () => { ambilForm(); simpanDetail(); };
+  if (!d.baru) {
+    btnHapus.onclick = () => hapusAnalisa(a);
+    btnSalin.onclick = () => salinAnalisa();
+  }
+}
+
+function tampilMsg(t, ok) { const m = document.getElementById("msg"); if (m) { m.innerHTML = `<div class="msg ${ok ? "ok" : "err"}">${esc(t)}</div>`; m.scrollIntoView({ block: "nearest" }); } }
+
+async function simpanDetail() {
+  const d = state.detail, a = d.a;
+  if (!a.kode || !a.nama_pekerjaan || !a.satuan) return tampilMsg("Kode, nama pekerjaan, dan satuan wajib diisi.");
+  const oh = Number(String(a.overhead_persen).replace(",", "."));
+  if (!(oh >= 0 && oh <= 15)) return tampilMsg("Overhead + profit harus 0 sampai 15%.");
+  for (const x of d.k) { x.koefisien = parseKoef(x.koefInput); if (!(x.koefisien > 0)) return tampilMsg(`Koefisien ${x.kode} harus angka lebih dari 0.`); }
+  const isi = { id: d.baru ? null : a.id, kode: a.kode, nama_pekerjaan: a.nama_pekerjaan, satuan: a.satuan, kelompok: a.kelompok || null,
+    overhead_persen: oh, sumber: a.sumber || null, keterangan: a.keterangan || null, aktif: a.aktif,
+    komponen: d.k.map(x => ({ harga_dasar_id: x.harga_dasar_id, koefisien: x.koefisien })) };
+  btnSimpan.disabled = true;
+  try {
+    const id = await call("simpanAnalisa", isi);
+    toast("Analisa tersimpan.");
+    await bukaDetail(id);
+  } catch (e) { btnSimpan.disabled = false; tampilMsg(pesanError(e)); }
+}
+
+async function hapusAnalisa(a) {
+  if (!confirm(`Hapus analisa ${a.kode} · ${a.nama_pekerjaan} beserta komponennya? Tindakan ini tidak bisa dibatalkan.`)) return;
+  try { await call("hapusAnalisa", { id: a.id }); toast("Analisa dihapus."); bukaTab("analisa"); }
+  catch (e) { tampilMsg(pesanError(e)); }
+}
+
+async function salinAnalisa() {
+  try {
+    const id = await call("salinAnalisa", { id: state.detail.a.id });
+    toast("Disalin sebagai analisa nonaktif.");
+    await bukaDetail(id);
+  } catch (e) { tampilMsg(pesanError(e)); }
+}
+
+/* ---------- TAB HARGA DASAR ---------- */
+function gambarHarga() {
+  const c = state.cari.toLowerCase(), fk = state.filterKat;
+  const rows = state.harga.filter(h => (!fk || h.kategori === fk) && (!c || (h.kode + " " + h.nama).toLowerCase().includes(c)));
+  app.innerHTML = `<div class="bar">
+      <input id="cari" placeholder="Cari kode / nama" value="${esc(state.cari)}">
+      <select id="fKat" style="flex:0 0 140px"><option value="">Semua</option>${KAT.map(k => `<option value="${k}" ${fk === k ? "selected" : ""}>${k}</option>`).join("")}</select>
+      <button class="pri" id="btnBaru">＋ Harga dasar</button></div>
+    <div class="card list">${rows.length ? rows.map(h => `
+      <div class="item" data-id="${h.id}">
+        <div class="grow"><div class="title">${esc(h.kode)} · ${esc(h.nama)}</div>
+          <div class="small muted"><span class="tag ${h.kategori}">${h.kategori}</span> ${esc(h.sumber || "")}${h.tgl_harga ? " · " + esc(h.tgl_harga) : ""}${h.aktif ? "" : " · nonaktif"}</div></div>
+        <div class="num"><b>${rp(h.harga)}</b><div class="small muted">per ${esc(h.satuan)}</div></div>
+      </div>`).join("") : `<p class="muted">Belum ada harga dasar${c || fk ? " yang cocok" : ""}.</p>`}</div>
+    <dialog id="dlg"></dialog>`;
+  const cari = document.getElementById("cari");
+  cari.oninput = () => { state.cari = cari.value; const p = cari.selectionStart; gambarHarga(); const n = document.getElementById("cari"); n.focus(); n.setSelectionRange(p, p); };
+  fKat.onchange = () => { state.filterKat = fKat.value; gambarHarga(); };
+  btnBaru.onclick = () => formHarga(null);
+  app.querySelectorAll(".item").forEach(el => el.onclick = () => formHarga(state.harga.find(h => h.id === el.dataset.id)));
+}
+
+function formHarga(h) {
+  const baru = !h; h = h || { kode: "", nama: "", kategori: "bahan", satuan: "", harga: 0, sumber: "", tgl_harga: new Date().toISOString().slice(0, 10), aktif: true };
+  const dlg = document.getElementById("dlg");
+  dlg.innerHTML = `<form method="dialog" id="fH">
+    <h3 style="margin-top:0">${baru ? "Tambah" : "Ubah"} harga dasar</h3><div id="msgH"></div>
+    <div class="row"><div><label>Kode</label><input id="hKode" value="${esc(h.kode)}" placeholder="B.07"></div>
+      <div><label>Kategori</label><select id="hKat">${KAT.map(k => `<option ${h.kategori === k ? "selected" : ""}>${k}</option>`).join("")}</select></div></div>
+    <label>Nama</label><input id="hNama" value="${esc(h.nama)}">
+    <div class="row"><div><label>Satuan</label><input id="hSat" value="${esc(h.satuan)}" placeholder="OH, kg, m3"></div>
+      <div><label>Harga (Rp)</label><input id="hHarga" class="num" inputmode="decimal" value="${esc(angka(h.harga))}"></div></div>
+    <div class="row"><div><label>Sumber harga</label><input id="hSumber" value="${esc(h.sumber || "")}" placeholder="Survei, toko, HSPK"></div>
+      <div><label>Tanggal harga</label><input id="hTgl" type="date" value="${esc(h.tgl_harga || "")}"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="hAktif" style="width:auto" ${h.aktif ? "checked" : ""}> Aktif</label>
+    ${baru ? "" : `<p class="small muted">Mengubah harga di sini langsung mengubah harga satuan semua analisa yang memakainya.</p>`}
+    <div class="bar" style="margin:14px 0 0">${baru ? "" : `<button type="button" class="del" id="hHapus">Hapus</button>`}<span class="grow" style="flex:1"></span>
+      <button type="button" id="hBatal">Batal</button><button class="pri" type="submit">Simpan</button></div></form>`;
+  dlg.showModal();
+  const err = t => document.getElementById("msgH").innerHTML = `<div class="msg err">${esc(t)}</div>`;
+  hBatal.onclick = () => dlg.close();
+  fH.onsubmit = async ev => {
+    ev.preventDefault();
+    const isi = { kode: hKode.value.trim(), nama: hNama.value.trim(), kategori: hKat.value, satuan: hSat.value.trim(), harga: parseRupiah(hHarga.value), sumber: hSumber.value.trim() || null, tgl_harga: hTgl.value || null, aktif: hAktif.checked };
+    if (!isi.kode || !isi.nama || !isi.satuan) return err("Kode, nama, dan satuan wajib diisi.");
+    if (!(isi.harga >= 0)) return err("Harga harus angka, mis. 150000 atau 150.000.");
+    try {
+      await call("simpanHarga", baru ? isi : { ...isi, id: h.id });
+      dlg.close(); toast("Harga dasar tersimpan."); await muatHarga(); gambarHarga();
+    } catch (e) { err(pesanError(e)); }
+  };
+  if (!baru) hHapus.onclick = async () => {
+    if (!confirm(`Hapus ${h.kode} · ${h.nama}? Tindakan ini tidak bisa dibatalkan.`)) return;
+    try { await call("hapusHarga", { id: h.id }); dlg.close(); toast("Dihapus."); await muatHarga(); gambarHarga(); }
+    catch (e) { err(pesanError(e)); }
+  };
+}
+
+/* ---------- TAB KALKULATOR (volume x harga satuan) ---------- */
+function bacaHitung() { try { return JSON.parse(store("ahsp_hitung") || "[]"); } catch (e) { return []; } }
+function simpanHitung(r) { store("ahsp_hitung", JSON.stringify(r)); }
+
+function gambarHitung() {
+  const aktif = state.analisa.filter(a => a.aktif);
+  const peta = Object.fromEntries(state.analisa.map(a => [a.id, a]));
+  let rows = bacaHitung().filter(r => peta[r.id]);
+  const ppnSimpan = store("ahsp_ppn");
+  const ppn = ppnSimpan === null ? 11 : Number(ppnSimpan);
+  let total = 0;
+  const isiBaris = rows.map((r, i) => {
+    const a = peta[r.id], vol = parseKoef(r.vol), j = isFinite(vol) ? vol * Number(a.harga_satuan) : 0; total += j;
+    return `<tr class="kart"><td class="hide-sm">${i + 1}</td><td class="c-ur"><b>${esc(a.kode)}</b> ${esc(a.nama_pekerjaan)}</td>
+      <td class="c-in" style="width:84px"><input class="num vol" data-i="${i}" value="${esc(r.vol)}" inputmode="decimal"></td><td class="c-sat">${esc(a.satuan)}</td>
+      <td class="num c-harga">${rp(a.harga_satuan)}</td><td class="num jml c-jml" data-i="${i}">${rp(j)}</td>
+      <td class="c-del"><button class="sm del hapusR" data-i="${i}">✕</button></td></tr>`;
+  }).join("");
+  const nPpn = total * ppn / 100;
+  app.innerHTML = `
+    <div class="card"><p class="small muted" style="margin-top:0">Pilih pekerjaan dan isi volume. Harga satuan diambil langsung dari analisa (harga dasar terbaru). Daftar ini disimpan di browser ini saja.</p>
+      <div class="row"><div style="flex:3"><label>Pekerjaan</label><select id="pilA"><option value="">Pilih analisa…</option>
+        ${aktif.map(a => `<option value="${a.id}">${esc(a.kode)} · ${esc(a.nama_pekerjaan)} (${rp(a.harga_satuan)}/${esc(a.satuan)})</option>`).join("")}</select></div>
+        <div><label>Volume</label><input id="pilVol" inputmode="decimal" placeholder="120"></div>
+        <div style="flex:0 0 auto"><button class="pri" id="btnTambahR">Tambah</button></div></div></div>
+    <div class="card scroll"><table class="tbl stack">
+      <thead><tr><th class="hide-sm">No</th><th>Pekerjaan</th><th class="num">Volume</th><th>Sat</th><th class="num">Harga satuan</th><th class="num">Jumlah</th><th></th></tr></thead>
+      <tbody>${isiBaris || `<tr><td colspan="7" class="muted">Belum ada pekerjaan.</td></tr>`}</tbody>
+      <tfoot>
+        <tr><td class="hide-sm"></td><td colspan="4">Jumlah (DPP)</td><td class="num" id="kDpp">${rp(total)}</td><td></td></tr>
+        <tr><td class="hide-sm"></td><td colspan="4">PPN <input id="inPpn" class="num" style="width:60px;display:inline-block" value="${esc(ppn)}" inputmode="decimal"> %</td><td class="num" id="kPpn">${rp(nPpn)}</td><td></td></tr>
+        <tr><td class="hide-sm"></td><td colspan="4">Total</td><td class="num total" id="kTot">${rp(total + nPpn)}</td><td></td></tr>
+      </tfoot></table>
+      <div class="bar" style="margin:12px 0 0"><span class="grow" style="flex:1"></span><button id="btnKosong" ${rows.length ? "" : "disabled"}>Kosongkan</button><button id="btnCsv" ${rows.length ? "" : "disabled"}>Unduh CSV</button></div></div>`;
+
+  const segar = () => {
+    let t = 0; rows.forEach((r, i) => { const v = parseKoef(r.vol), j = isFinite(v) ? v * Number(peta[r.id].harga_satuan) : 0; t += j; app.querySelector(`.jml[data-i="${i}"]`).textContent = rp(j); });
+    const p = Number(String(inPpn.value).replace(",", ".")) || 0; store("ahsp_ppn", String(p));
+    kDpp.textContent = rp(t); kPpn.textContent = rp(t * p / 100); kTot.textContent = rp(t + t * p / 100);
+  };
+  app.querySelectorAll(".vol").forEach(inp => inp.oninput = () => { rows[inp.dataset.i].vol = inp.value; simpanHitung(rows); segar(); });
+  inPpn.oninput = segar;
+  app.querySelectorAll(".hapusR").forEach(b => b.onclick = () => { rows.splice(b.dataset.i, 1); simpanHitung(rows); gambarHitung(); });
+  btnTambahR.onclick = () => {
+    if (!pilA.value) return toast("Pilih pekerjaan dulu.");
+    if (!(parseKoef(pilVol.value) > 0)) return toast("Volume harus angka lebih dari 0.");
+    rows.push({ id: pilA.value, vol: pilVol.value.trim() }); simpanHitung(rows); gambarHitung();
+  };
+  btnKosong.onclick = () => { if (confirm("Kosongkan daftar kalkulator?")) { simpanHitung([]); gambarHitung(); } };
+  btnCsv.onclick = () => {
+    const p = Number(String(inPpn.value).replace(",", ".")) || 0;
+    const sel = v => `"${String(v).replace(/"/g, '""')}"`;
+    const lines = [["No", "Kode", "Pekerjaan", "Volume", "Satuan", "Harga satuan", "Jumlah"].map(sel).join(";")];
+    let t = 0;
+    rows.forEach((r, i) => { const a = peta[r.id], v = parseKoef(r.vol) || 0, j = v * Number(a.harga_satuan); t += j; lines.push([i + 1, a.kode, a.nama_pekerjaan, String(v).replace(".", ","), a.satuan, Math.round(a.harga_satuan), Math.round(j)].map(sel).join(";")); });
+    lines.push(["", "", "Jumlah (DPP)", "", "", "", Math.round(t)].map(sel).join(";"));
+    lines.push(["", "", `PPN ${p}%`, "", "", "", Math.round(t * p / 100)].map(sel).join(";"));
+    lines.push(["", "", "Total", "", "", "", Math.round(t + t * p / 100)].map(sel).join(";"));
+    const blob = new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    const el = document.createElement("a"); el.href = URL.createObjectURL(blob); el.download = `kalkulator_ahsp_${new Date().toISOString().slice(0, 10)}.csv`; el.click();
+  };
+}
+
+mulai();
+</script>
+</body>
+</html>
